@@ -185,6 +185,7 @@ def stormbot_chat_messages(user_input):
 
 
 def build_digest_messages(context, user_prompt):
+    perma = format_brain_pad(st.session_state.permacontext) or "None"
     prompt = f"""
 You are StormBot, the intelligent summarization
 engine of BrainStormAI.
@@ -200,6 +201,10 @@ Instructions:
 6. Preserve important technical details.
 7. Mention contradictions or uncertainties where relevant.
 8. Make the summary comprehensive but concise.
+
+PERMANENT CONTEXT (provided by the user, apply it when summarizing):
+
+{perma}
 
 BRAINPAD NOTES:
 
@@ -423,6 +428,9 @@ their advantages and disadvantages.
 
 All ideas belong to the user and are refined
 through BrainStormAI.
+
+Here is some permanent context provided by the user:
+{format_brain_pad(ss.permacontext) or 'None'}
 """
                 ctx = format_brain_pad(ss.brain_pad) if use_bp else "No BrainPad access granted."
                 msgs = [
@@ -498,6 +506,8 @@ elif page == "🎲 Wild idea":
                     "Explain the idea, why it is interesting, and how it could potentially be developed. "
                     "Avoid presenting speculation as established fact. "
                     "Generate a wild and new idea related to the given context:\n\n"
+                    "Here is some permanent context provided by the user:\n"
+                    f"{format_brain_pad(ss.permacontext) or 'None'}\n\n"
                     f"User prompt: {user_prompt}\n\n"
                     f"BrainPad:\n{format_brain_pad(general_pad)}\n"
                     "This is general context. Skim through it for useful information, inspiration and "
