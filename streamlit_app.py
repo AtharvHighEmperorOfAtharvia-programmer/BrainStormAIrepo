@@ -76,6 +76,23 @@ def normalize_project(data, fallback_name):
     return name, pad, history, perma
 
 
+def parse_project_file(raw_bytes):
+    """Parses an uploaded project file; on failure shows the exact lines that are broken."""
+    text = raw_bytes.decode("utf-8-sig")  # also tolerates a BOM
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        lines = text.splitlines()
+        start = max(0, e.lineno - 3)
+        snippet = "\n".join(
+            f"{n + 1}: {lines[n]}" for n in range(start, min(len(lines), e.lineno + 2))
+        )
+        raise ValueError(
+            f"The file is not valid JSON ({e.msg} at line {e.lineno}, column {e.colno}).\n\n"
+            f"Lines around the problem:\n{snippet}"
+        )
+
+
 def project_json():
     ss = st.session_state
     return json.dumps(
@@ -255,12 +272,13 @@ def landing():
         up = st.file_uploader("Choose a .brainpad.json file", type=["json"])
         if up is not None and st.button("Open project", type="primary"):
             try:
-                data = json.loads(up.getvalue().decode("utf-8"))
+                data = parse_project_file(up.getvalue())
                 fallback = up.name.replace(".brainpad.json", "").replace(".json", "")
                 load_project(*normalize_project(data, fallback))
                 st.rerun()
             except Exception as e:
-                st.error(f"Error loading project: {e}")
+                st.error("Error loading project:")
+                st.code(str(e), language=None)
 
 
 if ss.project_name is None:
